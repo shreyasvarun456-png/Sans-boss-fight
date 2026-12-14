@@ -612,7 +612,10 @@ $(document).ready(function() {
 
       var direction = touchDirectionCodes[code];
       if (direction) {
-        window['KeyDown_' + direction] = true;
+        if (direction === 'UP') KeyDown_UP = true;
+        if (direction === 'DOWN') KeyDown_DOWN = true;
+        if (direction === 'LEFT') KeyDown_LEFT = true;
+        if (direction === 'RIGHT') KeyDown_RIGHT = true;
         KeysDown = false;
         heartMove();
       } else {
@@ -629,7 +632,10 @@ $(document).ready(function() {
 
       var direction = touchDirectionCodes[code];
       if (direction) {
-        window['KeyDown_' + direction] = false;
+        if (direction === 'UP') KeyDown_UP = false;
+        if (direction === 'DOWN') KeyDown_DOWN = false;
+        if (direction === 'LEFT') KeyDown_LEFT = false;
+        if (direction === 'RIGHT') KeyDown_RIGHT = false;
         KeysDown = !KeyDown_UP && !KeyDown_DOWN && !KeyDown_LEFT && !KeyDown_RIGHT;
       } else {
         sendActionKey(code, false);
