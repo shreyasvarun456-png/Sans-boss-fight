@@ -123,9 +123,9 @@ $(document).ready(function() {
 				
 				if(KeyDown_UP && heart_cur_posy > -11) {
 					if(KeyDown_DOWN || KeyDown_LEFT || KeyDown_RIGHT)
-						heart_cur_posy-=2;
+						heart_cur_posy-=3.1;
 					else
-						heart_cur_posy-=2.82;
+						heart_cur_posy-=4.4;
 					if(move_allow) {
 						document.getElementById('heart_cur').style.top = heart_cur_posy+'px';
 						document.getElementById('heart_cur').style.left = heart_cur_posx+'px';
@@ -133,9 +133,9 @@ $(document).ready(function() {
 				}
 				if(KeyDown_DOWN && heart_cur_posy < 101) {
 					if(KeyDown_UP || KeyDown_LEFT || KeyDown_RIGHT)
-						heart_cur_posy+=2;
+						heart_cur_posy+=3.1;
 					else
-						heart_cur_posy+=2.82;
+						heart_cur_posy+=4.4;
 					if(move_allow) {
 						document.getElementById('heart_cur').style.top = heart_cur_posy+'px';
 						document.getElementById('heart_cur').style.left = heart_cur_posx+'px';
@@ -143,9 +143,9 @@ $(document).ready(function() {
 				}
 				if(KeyDown_LEFT && heart_cur_posx > -12) {
 					if(KeyDown_DOWN || KeyDown_UP || KeyDown_RIGHT)
-						heart_cur_posx-=2;
+						heart_cur_posx-=3.1;
 					else
-						heart_cur_posx-=2.82;
+						heart_cur_posx-=4.4;
 					if(move_allow) {
 						document.getElementById('heart_cur').style.top = heart_cur_posy+'px';
 						document.getElementById('heart_cur').style.left = heart_cur_posx+'px';
@@ -153,9 +153,9 @@ $(document).ready(function() {
 				}
 				if(KeyDown_RIGHT && heart_cur_posx < 105) {
 					if(KeyDown_DOWN || KeyDown_LEFT || KeyDown_UP)
-						heart_cur_posx+=2;
+						heart_cur_posx+=3.1;
 					else
-						heart_cur_posx+=2.82;
+						heart_cur_posx+=4.4;
 					if(move_allow) {
 						document.getElementById('heart_cur').style.top = heart_cur_posy+'px';
 						document.getElementById('heart_cur').style.left = heart_cur_posx+'px';
@@ -164,7 +164,7 @@ $(document).ready(function() {
 				
 				redo = KeyDown_UP || KeyDown_DOWN || KeyDown_LEFT || KeyDown_RIGHT;
 				if(redo && move_allow) {
-					setTimeout(heartMove, 25);
+					setTimeout(heartMove, 16);
 				}
 				
 	}
@@ -203,7 +203,7 @@ $(document).ready(function() {
 			$('#text_box').append("</span>");
 			return;
 		}
-		setTimeout(type, 40);
+		setTimeout(type, 20);
 		if(count<text.length) {
 			$('#text_box').append(text.substring(count, count+1));
 			count++;
@@ -224,7 +224,7 @@ $(document).ready(function() {
 			audioSans.pause();
 			return;
 		}
-		setTimeout(speak, 25);
+		setTimeout(speak, 14);
 		if(count<speak_bubble.length) {
 			$('#bubble').append(speak_bubble.substring(count, count+1));
 			count++;
@@ -583,20 +583,25 @@ $(document).ready(function() {
 	});
 
 
-  // Touch controls: menu arrows send normal key events; battle arrows move the heart.
+  // Touch controls: native keyboard events keep the original menu logic working.
+  // During a soul phase, arrows drive continuous movement instead.
   var touchDirectionCodes = { 38: 'UP', 40: 'DOWN', 37: 'LEFT', 39: 'RIGHT' };
 
   function sendActionKey(code, down) {
-    var ev = $.Event(down ? 'keydown' : 'keyup');
-    ev.which = code;
-    ev.keyCode = code;
-    ev.originalEvent = { which: code, keyCode: code };
-    $(document).trigger(ev);
+    var keyName = code === 13 ? 'Enter' : code === 88 ? 'x' :
+      code === 37 ? 'ArrowLeft' : code === 38 ? 'ArrowUp' :
+      code === 39 ? 'ArrowRight' : code === 40 ? 'ArrowDown' : '';
+    var ev = new KeyboardEvent(down ? 'keydown' : 'keyup', {
+      key: keyName, code: keyName === 'Enter' ? 'Enter' : keyName,
+      keyCode: code, which: code, bubbles: true, cancelable: true
+    });
+    document.dispatchEvent(ev);
   }
 
   document.querySelectorAll('#mobile_controls [data-key]').forEach(function(button) {
     var code = parseInt(button.getAttribute('data-key'), 10);
     var active = false;
+    var repeatTimer = null;
 
     function press(e) {
       if (active) return;
@@ -614,6 +619,10 @@ $(document).ready(function() {
         heartMove();
       } else {
         sendActionKey(code, true);
+        // Repeated presses let a held arrow travel across Fight / Act / Item / Mercy.
+        if (direction && !move_allow) {
+          repeatTimer = setInterval(function() { sendActionKey(code, true); }, 150);
+        }
       }
     }
 
@@ -622,6 +631,10 @@ $(document).ready(function() {
       if (e) e.preventDefault();
       active = false;
       button.classList.remove('pressed');
+      if (repeatTimer !== null) {
+        clearInterval(repeatTimer);
+        repeatTimer = null;
+      }
 
       var direction = touchDirectionCodes[code];
       if (direction && move_allow) {
