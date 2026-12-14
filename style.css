@@ -410,38 +410,56 @@ body {
 */
 
 
-/* Clean Undertale-style touch controls: OK/X left, D-pad right */
+
+/* Undertale Yellow-style mobile controls */
 #mobile_controls {
   position: fixed;
-  left: 0; right: 0; bottom: max(14px, env(safe-area-inset-bottom));
-  z-index: 99999;
-  display: flex; align-items: flex-end; justify-content: space-between;
-  padding: 0 22px; box-sizing: border-box;
-  pointer-events: none; font-family: Arial, sans-serif;
+  left: 0; right: 0;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  z-index: 100000;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 22px;
+  box-sizing: border-box;
+  pointer-events: none;
+  font-family: Arial, sans-serif;
 }
 .touch_actions, .touch_dpad { pointer-events: auto; }
 .touch_actions { display:flex; gap:12px; align-items:center; }
 .touch_dpad { display:flex; flex-direction:column; align-items:center; gap:5px; }
-.dpad_middle { display:flex; gap:34px; }
+.dpad_middle { display:flex; gap:30px; }
 .touch_key {
   display:flex; align-items:center; justify-content:center;
-  width:64px; height:58px; padding:0;
-  border:3px solid #eee; border-radius:12px;
+  width:60px; height:56px; padding:0;
+  border:3px solid #eee; border-radius:50%;
   color:#fff; background:rgba(18,18,18,.94);
-  font-size:20px; font-weight:900;
+  font-size:19px; font-weight:900;
   box-shadow:0 3px 0 #666;
   touch-action:none; user-select:none; -webkit-user-select:none;
   -webkit-tap-highlight-color:transparent;
 }
-.touch_key:active, .touch_key.pressed { background:#555; transform:translateY(2px); box-shadow:0 1px 0 #666; }
+.touch_key:active, .touch_key.pressed {
+  background:#555; transform:translateY(2px); box-shadow:0 1px 0 #666;
+}
 .touch_ok { border-color:#e8b43c; color:#ffe08a; }
 .touch_cancel { border-color:#d95a5a; color:#ff9b9b; }
-.touch_dpad .arrow { width:58px; height:48px; border-radius:10px; font-size:21px; }
+.touch_dpad .arrow { width:52px; height:48px; border-radius:12px; font-size:21px; }
 @media (max-width:700px) {
-  body { padding-top:8px; padding-bottom:145px; }
+  body { padding-top:8px; padding-bottom:145px; overflow-x:hidden; }
   #window { transform-origin:top center; transform:scale(.55); margin-bottom:-216px; }
-  #mobile_controls { padding-left:12px; padding-right:12px; bottom:max(12px, env(safe-area-inset-bottom)); }
-  .touch_key { width:56px; height:52px; }
-  .touch_dpad .arrow { width:52px; height:43px; }
-  .dpad_middle { gap:28px; }
+  #mobile_controls {
+    padding-left:max(12px, env(safe-area-inset-left));
+    padding-right:max(12px, env(safe-area-inset-right));
+    bottom:max(12px, env(safe-area-inset-bottom));
+  }
+  .touch_key { width:52px; height:48px; font-size:17px; }
+  .touch_dpad .arrow { width:46px; height:42px; }
+  .dpad_middle { gap:26px; }
+}
+@media (max-height:500px) and (orientation:landscape) {
+  #mobile_controls { bottom:6px; padding-left:10px; padding-right:10px; }
+  .touch_key { width:44px; height:40px; }
+  .touch_dpad .arrow { width:40px; height:36px; }
+  .touch_dpad { gap:2px; }
 }
