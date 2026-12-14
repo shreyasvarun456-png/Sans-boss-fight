@@ -53,7 +53,23 @@ $(document).ready(function() {
 	var audioMusique = document.createElement('audio');
 	audioMusique.setAttribute('src', 'sounds/megalovania.ogg');
 	audioMusique.setAttribute('loop', 'loop');
-	audioMusique.play();
+	audioMusique.setAttribute('preload', 'auto');
+	audioMusique.volume = 0.6;
+	var musicStarted = false;
+	function startMusic() {
+		if (!musique || musicStarted) return;
+		var attempt = audioMusique.play();
+		if (attempt && typeof attempt.then === 'function') {
+			attempt.then(function() { musicStarted = true; }).catch(function() { musicStarted = false; });
+		} else { musicStarted = true; }
+	}
+	function updateMusicButton() {
+		var button = document.getElementById('music_toggle');
+		if (!button) return;
+		button.textContent = musique ? '♫ MUSIC: ON' : '♫ MUSIC: OFF';
+		button.setAttribute('aria-pressed', musique ? 'true' : 'false');
+	}
+	$(document).one('pointerdown keydown touchstart', function() { startMusic(); });
 	
 	var KeyDown_UP = false;
 	var KeyDown_DOWN = false;
@@ -104,10 +120,11 @@ $(document).ready(function() {
 			KeyDown_RIGHT = true;
 		}
 		
-		if(KeysDown && move_allow)
+		if(KeysDown && move_allow) {
 			console.log("heartMove lancée!");
 			KeysDown = false;
 			heartMove();
+		}
 	
 	});
 	
@@ -329,16 +346,10 @@ $(document).ready(function() {
 		setHP(HP);
 		
 		if(String.fromCharCode(e.which) == 'm' || String.fromCharCode(e.which) == 'M') {
-			if(musique) {
-				musique = false;
-				audioMusique.pause();
-				document.getElementById("music_key").classList.add("red");
-			}
-			else {
-				musique = true;
-				audioMusique.play();
-				document.getElementById("music_key").classList.remove("red");
-			}
+			musique = !musique;
+			if(musique) startMusic();
+			else { audioMusique.pause(); musicStarted = false; }
+			updateMusicButton();
 		}
 		
 		if(inmenu) {
@@ -606,6 +617,17 @@ $(document).ready(function() {
       keyCode: code, which: code, bubbles: true, cancelable: true
     });
     document.dispatchEvent(ev);
+  }
+
+  var musicButton = document.getElementById('music_toggle');
+  if (musicButton) {
+    updateMusicButton();
+    musicButton.addEventListener('click', function() {
+      musique = !musique;
+      if (musique) startMusic();
+      else { audioMusique.pause(); musicStarted = false; }
+      updateMusicButton();
+    });
   }
 
   document.querySelectorAll('#mobile_controls [data-key]').forEach(function(button) {
