@@ -99,7 +99,7 @@
   }
   function startAttack(){
     state.mode="attack"; state.attackTime=0;
-    state.attackLength=Math.min(12500,8200+state.turn*550);
+    state.attackLength=Math.min(15000,9000+state.turn*650);
     state.projectiles=[];state.nextSpawn=120;
     state.pattern=state.turn%4;state.soul={x:320,y:340};state.invuln=0;
     state.enemyHp=state.enemyHp??100;
@@ -107,22 +107,22 @@
   }
   function spawn(){
     const t=state.attackTime,p=state.pattern;
-    const interval=Math.max(115,390-state.turn*30);
+    const interval=Math.max(82,285-state.turn*23);
     if(t<state.nextSpawn)return;
     state.nextSpawn=t+interval;
-    const base=2.8+Math.min(2.6,state.turn*0.22);
+    const base=3.7+Math.min(4.2,state.turn*0.34);
     const add=(x,y,vx,vy,r,kind)=>state.projectiles.push({x,y,vx,vy,r,kind});
     if(p===0){
       const lane=(Math.floor(t/interval)%3);
       for(let j=0;j<3;j++)if(j!==lane)add(205+j*82,248,-0.12,base+(j%2)*0.35,9,"bone");
     } else if(p===1){
       const x=state.soul.x;
-      for(let j=-2;j<=2;j++)add(clamp(x+j*18,190,450),248,j*0.62,base+0.25,8,"spark");
+      for(let j=-3;j<=3;j++)add(clamp(x+j*20,190,450),248,j*0.78,base+0.45,8,"spark");
     } else if(p===2){
       const side=(Math.floor(t/interval)%2===0)?0:1;
-      for(let j=0;j<4;j++)add(side?440-j*12:200+j*12,250,side?-0.8:0.8,base+0.55,8,"bone");
+      for(let j=0;j<6;j++)add(side?445-j*15:195+j*15,250,side?-1.05:1.05,base+0.7,8,"bone");
     } else {
-      for(let j=0;j<7;j++){const x=198+j*40;add(x,245,(320-x)*0.003,base+Math.abs(3-j)*0.12,7,"spark");}
+      for(let j=0;j<9;j++){const x=190+j*32;add(x,245,(320-x)*0.0045,base+Math.abs(4-j)*0.18,7,"spark");}
     }
     if(state.turn>=3 && Math.floor(t/interval)%3===1){
       add(195,250,1.35,base+0.8,8,"bone");add(445,250,-1.35,base+0.8,8,"bone");
@@ -133,7 +133,7 @@
     if(state.mode==="fight"&&!state.fightLocked){ state.fightPos+=state.fightDir*dt*.65; if(state.fightPos>620||state.fightPos<20) state.fightDir*=-1; }
     if(state.mode==="attack"){
       state.attackTime+=dt; spawn();
-      const speed=(dt/16.67)*(1+Math.min(1.35,state.turn*0.13));
+      const speed=(dt/16.67)*(1.18+Math.min(1.65,state.turn*0.16));
       if(keys.ArrowLeft||keys.a) state.soul.x-=4.2*speed;
       if(keys.ArrowRight||keys.d) state.soul.x+=4.2*speed;
       if(keys.ArrowUp||keys.w) state.soul.y-=4.2*speed;
@@ -143,7 +143,7 @@
       state.projectiles=state.projectiles.filter(o=>o.y<455&&o.x>165&&o.x<475);
       if(state.invuln<=0) for(const o of state.projectiles){
         if(Math.hypot(o.x-state.soul.x,o.y-state.soul.y)<o.r+8){
-          state.hp=Math.max(0,state.hp-7); state.invuln=850; state.shake=8;
+          state.hp=Math.max(0,state.hp-9); state.invuln=620; state.shake=8;
           if(state.hp===0){ state.ending="lose"; say(["* You need a breather.","* Take a moment, then try again."],"result"); }
           break;
         }
@@ -175,7 +175,7 @@
       box(180,245,280,190,"#050505","#fff",4);
       state.projectiles.forEach(o=>{ctx.fillStyle=o.kind==="spark"?"#f3d58a":"#e8eef5";ctx.fillRect(o.x-o.r/2,o.y-o.r/2,o.r,o.r*1.8);});
       if(state.invuln<=0||Math.floor(state.tick/90)%2===0)heart(state.soul.x,state.soul.y);
-      text("DODGE!",320,225,17,"#fff","center");
+      text("HARD MODE  •  DODGE!",320,225,17,"#ff6b6b","center");
       text("WAVE "+(state.turn+1)+"  •  "+(Math.max(0,(state.attackLength-state.attackTime)/1000)).toFixed(1)+"s",320,463,12,"#aaa","center");
     } else if(state.mode==="fight"){
       box(55,255,530,130);
