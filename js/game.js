@@ -582,35 +582,60 @@ $(document).ready(function() {
 	});
 
 
-  // Touch controls forward real game key states through the same jQuery handlers.
-  // Hold an arrow to keep the heart moving; tap OK/X for menu actions.
-  function sendGameKey(code, down) {
+  // Touch buttons use the original game's live movement state directly.
+  // This avoids unreliable simulated keyboard input on mobile Safari.
+  var touchDirectionCodes = {
+    38: 'UP',
+    40: 'DOWN',
+    37: 'LEFT',
+    39: 'RIGHT'
+  };
+
+  function sendActionKey(code, down) {
     var event = $.Event(down ? 'keydown' : 'keyup');
     event.which = code;
     event.keyCode = code;
-    event.shiftKey = code === 16;
+    event.shiftKey = false;
     $(document).trigger(event);
   }
 
   document.querySelectorAll('#mobile_controls [data-key]').forEach(function(button) {
     var code = parseInt(button.getAttribute('data-key'), 10);
-    var activePointer = null;
+    var pointer = null;
+
     function press(e) {
-      if (activePointer !== null) return;
+      if (pointer !== null) return;
       e.preventDefault();
-      activePointer = e.pointerId;
-      if (button.setPointerCapture) button.setPointerCapture(e.pointerId);
+      pointer = e.pointerId;
+      if (button.setPointerCapture) button.setPointerCapture(pointer);
       button.classList.add('pressed');
-      sendGameKey(code, true);
+
+      var direction = touchDirectionCodes[code];
+      if (direction) {
+        window['KeyDown_' + direction] = true;
+        KeysDown = false;
+        heartMove();
+      } else {
+        sendActionKey(code, true);
+      }
     }
+
     function release(e) {
-      if (activePointer === null) return;
-      if (e && e.pointerId !== undefined && e.pointerId !== activePointer) return;
+      if (pointer === null) return;
+      if (e && e.pointerId !== undefined && e.pointerId !== pointer) return;
       if (e) e.preventDefault();
-      activePointer = null;
+      pointer = null;
       button.classList.remove('pressed');
-      sendGameKey(code, false);
+
+      var direction = touchDirectionCodes[code];
+      if (direction) {
+        window['KeyDown_' + direction] = false;
+        KeysDown = !KeyDown_UP && !KeyDown_DOWN && !KeyDown_LEFT && !KeyDown_RIGHT;
+      } else {
+        sendActionKey(code, false);
+      }
     }
+
     button.addEventListener('pointerdown', press);
     button.addEventListener('pointerup', release);
     button.addEventListener('pointercancel', release);
