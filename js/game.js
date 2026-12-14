@@ -581,4 +581,62 @@ $(document).ready(function() {
 		
 	});
 
+
+  // Touch controls: use the same keyboard handlers as the original game.
+  function fireGameKey(code, down) {
+    var ev = $.Event(down ? 'keydown' : 'keyup', {which: code, keyCode: code});
+    if (code === 16) ev.shiftKey = true;
+    $(document).trigger(ev);
+  }
+  function bindTouchButton(el, code) {
+    if (!el) return;
+    el.addEventListener('pointerdown', function(e) {
+      e.preventDefault(); el.classList.add('pressed'); fireGameKey(code, true);
+    });
+    ['pointerup','pointercancel','pointerleave'].forEach(function(name) {
+      el.addEventListener(name, function(e) {
+        e.preventDefault(); el.classList.remove('pressed'); fireGameKey(code, false);
+      });
+    });
+  }
+  document.querySelectorAll('.touch_key[data-key]').forEach(function(el) {
+    bindTouchButton(el, parseInt(el.getAttribute('data-key'), 10));
+  });
+  bindTouchButton(document.getElementById('touch_ok'), 13);
+  bindTouchButton(document.getElementById('touch_back'), 88);
+
+  var joy = document.getElementById('touch_joystick');
+  var knob = document.getElementById('joystick_stick');
+  var joyPointer = null, joyDir = '';
+  function setJoyDirection(dir) {
+    if (dir === joyDir) return;
+    var codes = {up:38, down:40, left:37, right:39};
+    if (joyDir) fireGameKey(codes[joyDir], false);
+    joyDir = dir;
+    if (joyDir) fireGameKey(codes[joyDir], true);
+  }
+  function moveJoy(e) {
+    var r = joy.getBoundingClientRect(), cx = r.left + r.width/2, cy = r.top + r.height/2;
+    var dx = e.clientX-cx, dy = e.clientY-cy, max = r.width*.34;
+    var dist = Math.sqrt(dx*dx+dy*dy), scale = dist > max ? max/dist : 1;
+    knob.style.left = (50 + dx*scale/r.width*100) + '%';
+    knob.style.top = (50 + dy*scale/r.height*100) + '%';
+    if (dist < 13) { setJoyDirection(''); return; }
+    setJoyDirection(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right':'left') : (dy > 0 ? 'down':'up'));
+  }
+  joy.addEventListener('pointerdown', function(e) {
+    e.preventDefault(); joyPointer=e.pointerId; joy.setPointerCapture(e.pointerId); moveJoy(e);
+  });
+  joy.addEventListener('pointermove', function(e) { if (e.pointerId===joyPointer) { e.preventDefault(); moveJoy(e); } });
+  function endJoy(e) {
+    if (e.pointerId!==joyPointer) return;
+    setJoyDirection(''); joyPointer=null; knob.style.left='50%'; knob.style.top='50%';
+  }
+  joy.addEventListener('pointerup', endJoy);
+  joy.addEventListener('pointercancel', endJoy);
+  setInterval(function() {
+    var active = !!(move_allow && document.getElementById('heart_cur'));
+    joy.style.display = active ? 'block' : 'none';
+  }, 120);
+
 });
