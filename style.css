@@ -440,7 +440,7 @@ body {
 #touch_back { width:70px; height:50px; }
 @media (max-width:700px) {
   body { padding: 8px 0 150px; }
-  #window { transform-origin: top center; transform: scale(min(1, calc((100vw - 12px) / 642))); margin-bottom: calc((min(1, (100vw - 12px) / 642) - 1) * 480px); }
+  #window { transform-origin: top center; transform: scale(.55); margin-bottom: -216px; }
   #mobile_controls { padding-left:10px; padding-right:10px; }
   #touch_joystick { width:100px; height:100px; }
   .letter_pad { grid-template-columns:repeat(2,42px); gap:5px; }
