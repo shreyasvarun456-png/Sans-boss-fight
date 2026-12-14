@@ -35,22 +35,25 @@
 				</div>
 			</div>
 			<br>
-			<div id="imgs_loader">
-				<img src="img/button1.png"/><img src="img/button1h.png"/><img src="img/button1s.png"/>
-				<img src="img/button2h.png"/><img src="img/button2s.png"/><img src="img/button3h.png"/>
-				<img src="img/button3s.png"/><img src="img/button4h.png"/><img src="img/button4s.png"/>
-				<img src="img/fight.png"/><img src="img/miss.png"/><img src="img/bubble.png"/>
-				<img src="img/bone.png"/><img src="img/slice1.png"/><img src="img/slice2.png"/>
-				<img src="img/slice3.png"/><img src="img/slice4.png"/><img src="img/slice5.png"/>
-				<img src="img/slice6.png"/><img src="img/slice7.png"/>
-			</div>
 		</div>
 		<br><br>
-		<span class="disclaimer">(c) <a href="http://undertale.com">Undertale</a> belongs to <a href="http://twitter.com/tobyfox">Toby Fox</a>.</span>
-		<br><br>
-		<span class="info_keys"><div class="key">←</div><div class="key">↑</div><div class="key">↓</div><div class="key">→</div>: MOVING</span>
-		<span class="info_keys"><div class="key">Z</div>or<div class="key">ENTER</div>: CONFIRM</span>
-		<span class="info_keys"><div class="key">SHIFT</div>: CANCEL</span>
-		<span class="info_keys" id="music_key"><div class="key">M</div>: MUSIC</span>
-	</body>
+	
+    <div id="mobile_controls" aria-label="Touch controls">
+      <div id="touch_joystick" aria-label="Move heart with joystick">
+        <div id="joystick_stick"></div>
+      </div>
+      <div id="touch_actions">
+        <div class="letter_pad">
+          <button class="touch_key key_z" data-key="90">Z</button>
+          <button class="touch_key key_enter" data-key="13">ENTER</button>
+          <button class="touch_key key_shift" data-key="16">SHIFT</button>
+          <button class="touch_key key_x" data-key="88">X</button>
+        </div>
+        <div class="main_actions">
+          <button id="touch_ok" class="touch_key primary">OK</button>
+          <button id="touch_back" class="touch_key">X</button>
+        </div>
+      </div>
+    </div>
+  </body>
 </html>
