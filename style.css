@@ -411,55 +411,90 @@ body {
 
 
 
-/* Undertale Yellow-style mobile controls */
+/* Large, separated touch controls */
 #mobile_controls {
   position: fixed;
-  left: 0; right: 0;
-  bottom: max(14px, env(safe-area-inset-bottom));
+  inset: auto 0 max(18px, env(safe-area-inset-bottom)) 0;
   z-index: 100000;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  padding: 0 22px;
+  padding: 0 max(28px, env(safe-area-inset-left)) 0 max(28px, env(safe-area-inset-right));
   box-sizing: border-box;
   pointer-events: none;
   font-family: Arial, sans-serif;
 }
 .touch_actions, .touch_dpad { pointer-events: auto; }
-.touch_actions { display:flex; gap:12px; align-items:center; }
-.touch_dpad { display:flex; flex-direction:column; align-items:center; gap:5px; }
-.dpad_middle { display:flex; gap:30px; }
+.touch_actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding-bottom: 14px;
+}
+.touch_dpad {
+  display: grid;
+  grid-template-columns: 76px 76px 76px;
+  grid-template-rows: 76px 76px 76px;
+  gap: 5px;
+  justify-items: center;
+  align-items: center;
+}
+.touch_dpad .up { grid-column: 2; grid-row: 1; }
+.touch_dpad .dpad_middle { display: contents; }
+.touch_dpad .dpad_middle button:first-child { grid-column: 1; grid-row: 2; }
+.touch_dpad .dpad_middle button:last-child { grid-column: 3; grid-row: 2; }
+.touch_dpad .down { grid-column: 2; grid-row: 3; }
 .touch_key {
-  display:flex; align-items:center; justify-content:center;
-  width:60px; height:56px; padding:0;
-  border:3px solid #eee; border-radius:50%;
-  color:#fff; background:rgba(18,18,18,.94);
-  font-size:19px; font-weight:900;
-  box-shadow:0 3px 0 #666;
-  touch-action:none; user-select:none; -webkit-user-select:none;
-  -webkit-tap-highlight-color:transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 82px;
+  height: 82px;
+  padding: 0;
+  border: 4px solid #eee;
+  border-radius: 18px;
+  color: #fff;
+  background: rgba(18,18,18,.96);
+  font-size: 30px;
+  font-weight: 900;
+  box-shadow: 0 5px 0 #666;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
 .touch_key:active, .touch_key.pressed {
-  background:#555; transform:translateY(2px); box-shadow:0 1px 0 #666;
+  background: #555;
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #666;
 }
-.touch_ok { border-color:#e8b43c; color:#ffe08a; }
-.touch_cancel { border-color:#d95a5a; color:#ff9b9b; }
-.touch_dpad .arrow { width:52px; height:48px; border-radius:12px; font-size:21px; }
+.touch_ok { border-color: #e8b43c; color: #ffe08a; }
+.touch_cancel { border-color: #d95a5a; color: #ff9b9b; }
+.touch_dpad .arrow { width: 76px; height: 76px; border-radius: 16px; font-size: 32px; }
 @media (max-width:700px) {
-  body { padding-top:8px; padding-bottom:145px; overflow-x:hidden; }
-  #window { transform-origin:top center; transform:scale(.55); margin-bottom:-216px; }
+  body { padding-top: 8px; padding-bottom: 210px; overflow-x: hidden; }
+  #window { transform-origin: top center; transform: scale(.55); margin-bottom: -216px; }
   #mobile_controls {
-    padding-left:max(12px, env(safe-area-inset-left));
-    padding-right:max(12px, env(safe-area-inset-right));
-    bottom:max(12px, env(safe-area-inset-bottom));
+    padding-left: max(14px, env(safe-area-inset-left));
+    padding-right: max(14px, env(safe-area-inset-right));
+    bottom: max(18px, env(safe-area-inset-bottom));
   }
-  .touch_key { width:52px; height:48px; font-size:17px; }
-  .touch_dpad .arrow { width:46px; height:42px; }
-  .dpad_middle { gap:26px; }
+  .touch_key { width: 72px; height: 72px; font-size: 27px; }
+  .touch_actions { gap: 12px; padding-bottom: 10px; }
+  .touch_dpad { grid-template-columns: 62px 62px 62px; grid-template-rows: 62px 62px 62px; gap: 4px; }
+  .touch_dpad .arrow { width: 62px; height: 62px; font-size: 27px; }
+}
+@media (max-width:380px) {
+  #mobile_controls { padding-left: 8px; padding-right: 8px; }
+  .touch_key { width: 62px; height: 62px; }
+  .touch_dpad { grid-template-columns: 54px 54px 54px; grid-template-rows: 54px 54px 54px; }
+  .touch_dpad .arrow { width: 54px; height: 54px; }
+  .touch_actions { gap: 8px; }
 }
 @media (max-height:500px) and (orientation:landscape) {
-  #mobile_controls { bottom:6px; padding-left:10px; padding-right:10px; }
-  .touch_key { width:44px; height:40px; }
-  .touch_dpad .arrow { width:40px; height:36px; }
-  .touch_dpad { gap:2px; }
+  #mobile_controls { bottom: 8px; }
+  .touch_key { width: 58px; height: 58px; }
+  .touch_dpad { grid-template-columns: 48px 48px 48px; grid-template-rows: 48px 48px 48px; }
+  .touch_dpad .arrow { width: 48px; height: 48px; }
+  .touch_actions { padding-bottom: 0; }
 }
