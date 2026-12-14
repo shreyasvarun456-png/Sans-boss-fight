@@ -498,3 +498,12 @@ body {
   .touch_dpad .arrow { width: 48px; height: 48px; }
   .touch_actions { padding-bottom: 0; }
 }
+
+
+#music_toggle {
+ position: fixed; top: 12px; right: 14px; z-index: 100001;
+ border: 2px solid #eee; border-radius: 8px; padding: 9px 13px;
+ color: #fff; background: #171717; font: bold 14px Arial, sans-serif;
+ cursor: pointer; touch-action: manipulation;
+}
+#music_toggle[aria-pressed="false"] { color: #ff9b9b; border-color: #d95a5a; }
