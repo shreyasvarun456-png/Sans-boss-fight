@@ -114,6 +114,7 @@ $(document).ready(function() {
 	function heartMove() {
 				
 				var redo = false;
+				if(move_allow && !document.getElementById('heart_cur')) return;
 				
 				if(move_allow) {
 					heart_cur_posy = parseFloat(document.getElementById('heart_cur').style.top.replace('px', ''));
@@ -612,12 +613,13 @@ $(document).ready(function() {
 
       var direction = touchDirectionCodes[code];
       if (direction) {
+        var alreadyMoving = KeyDown_UP || KeyDown_DOWN || KeyDown_LEFT || KeyDown_RIGHT;
         if (direction === 'UP') KeyDown_UP = true;
         if (direction === 'DOWN') KeyDown_DOWN = true;
         if (direction === 'LEFT') KeyDown_LEFT = true;
         if (direction === 'RIGHT') KeyDown_RIGHT = true;
         KeysDown = false;
-        heartMove();
+        if (!alreadyMoving) heartMove();
       } else {
         sendActionKey(code, true);
       }
