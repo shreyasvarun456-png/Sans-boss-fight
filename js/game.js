@@ -583,57 +583,48 @@ $(document).ready(function() {
 	});
 
 
-  // Touch buttons use the original game's live movement state directly.
-  // This avoids unreliable simulated keyboard input on mobile Safari.
-  var touchDirectionCodes = {
-    38: 'UP',
-    40: 'DOWN',
-    37: 'LEFT',
-    39: 'RIGHT'
-  };
+  // Touch controls: menu arrows send normal key events; battle arrows move the heart.
+  var touchDirectionCodes = { 38: 'UP', 40: 'DOWN', 37: 'LEFT', 39: 'RIGHT' };
 
   function sendActionKey(code, down) {
-    var event = $.Event(down ? 'keydown' : 'keyup');
-    event.which = code;
-    event.keyCode = code;
-    event.shiftKey = false;
-    $(document).trigger(event);
+    var ev = $.Event(down ? 'keydown' : 'keyup');
+    ev.which = code;
+    ev.keyCode = code;
+    ev.originalEvent = { which: code, keyCode: code };
+    $(document).trigger(ev);
   }
 
   document.querySelectorAll('#mobile_controls [data-key]').forEach(function(button) {
     var code = parseInt(button.getAttribute('data-key'), 10);
-    var pointer = null;
+    var active = false;
 
     function press(e) {
-      if (pointer !== null) return;
-      e.preventDefault();
-      pointer = e.pointerId;
-      if (button.setPointerCapture) button.setPointerCapture(pointer);
+      if (active) return;
+      if (e) e.preventDefault();
+      active = true;
       button.classList.add('pressed');
 
       var direction = touchDirectionCodes[code];
-      if (direction) {
-        var alreadyMoving = KeyDown_UP || KeyDown_DOWN || KeyDown_LEFT || KeyDown_RIGHT;
+      if (direction && move_allow && document.getElementById('heart_cur')) {
         if (direction === 'UP') KeyDown_UP = true;
         if (direction === 'DOWN') KeyDown_DOWN = true;
         if (direction === 'LEFT') KeyDown_LEFT = true;
         if (direction === 'RIGHT') KeyDown_RIGHT = true;
         KeysDown = false;
-        if (!alreadyMoving) heartMove();
+        heartMove();
       } else {
         sendActionKey(code, true);
       }
     }
 
     function release(e) {
-      if (pointer === null) return;
-      if (e && e.pointerId !== undefined && e.pointerId !== pointer) return;
+      if (!active) return;
       if (e) e.preventDefault();
-      pointer = null;
+      active = false;
       button.classList.remove('pressed');
 
       var direction = touchDirectionCodes[code];
-      if (direction) {
+      if (direction && move_allow) {
         if (direction === 'UP') KeyDown_UP = false;
         if (direction === 'DOWN') KeyDown_DOWN = false;
         if (direction === 'LEFT') KeyDown_LEFT = false;
@@ -644,11 +635,12 @@ $(document).ready(function() {
       }
     }
 
-    button.addEventListener('pointerdown', press);
-    button.addEventListener('pointerup', release);
-    button.addEventListener('pointercancel', release);
+    button.addEventListener('pointerdown', press, { passive: false });
+    button.addEventListener('pointerup', release, { passive: false });
+    button.addEventListener('pointercancel', release, { passive: false });
     button.addEventListener('lostpointercapture', release);
     button.addEventListener('contextmenu', function(e) { e.preventDefault(); });
+    button.addEventListener('dragstart', function(e) { e.preventDefault(); });
   });
 
 });
