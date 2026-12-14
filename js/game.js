@@ -582,61 +582,40 @@ $(document).ready(function() {
 	});
 
 
-  // Touch controls: use the same keyboard handlers as the original game.
-  function fireGameKey(code, down) {
-    var ev = $.Event(down ? 'keydown' : 'keyup', {which: code, keyCode: code});
-    if (code === 16) ev.shiftKey = true;
-    $(document).trigger(ev);
+  // Touch controls forward real game key states through the same jQuery handlers.
+  // Hold an arrow to keep the heart moving; tap OK/X for menu actions.
+  function sendGameKey(code, down) {
+    var event = $.Event(down ? 'keydown' : 'keyup');
+    event.which = code;
+    event.keyCode = code;
+    event.shiftKey = code === 16;
+    $(document).trigger(event);
   }
-  function bindTouchButton(el, code) {
-    if (!el) return;
-    el.addEventListener('pointerdown', function(e) {
-      e.preventDefault(); el.classList.add('pressed'); fireGameKey(code, true);
-    });
-    ['pointerup','pointercancel','pointerleave'].forEach(function(name) {
-      el.addEventListener(name, function(e) {
-        e.preventDefault(); el.classList.remove('pressed'); fireGameKey(code, false);
-      });
-    });
-  }
-  document.querySelectorAll('.touch_key[data-key]').forEach(function(el) {
-    bindTouchButton(el, parseInt(el.getAttribute('data-key'), 10));
-  });
-  bindTouchButton(document.getElementById('touch_ok'), 13);
-  bindTouchButton(document.getElementById('touch_back'), 88);
 
-  var joy = document.getElementById('touch_joystick');
-  var knob = document.getElementById('joystick_stick');
-  var joyPointer = null, joyDir = '';
-  function setJoyDirection(dir) {
-    if (dir === joyDir) return;
-    var codes = {up:38, down:40, left:37, right:39};
-    if (joyDir) fireGameKey(codes[joyDir], false);
-    joyDir = dir;
-    if (joyDir) fireGameKey(codes[joyDir], true);
-  }
-  function moveJoy(e) {
-    var r = joy.getBoundingClientRect(), cx = r.left + r.width/2, cy = r.top + r.height/2;
-    var dx = e.clientX-cx, dy = e.clientY-cy, max = r.width*.34;
-    var dist = Math.sqrt(dx*dx+dy*dy), scale = dist > max ? max/dist : 1;
-    knob.style.left = (50 + dx*scale/r.width*100) + '%';
-    knob.style.top = (50 + dy*scale/r.height*100) + '%';
-    if (dist < 13) { setJoyDirection(''); return; }
-    setJoyDirection(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right':'left') : (dy > 0 ? 'down':'up'));
-  }
-  joy.addEventListener('pointerdown', function(e) {
-    e.preventDefault(); joyPointer=e.pointerId; joy.setPointerCapture(e.pointerId); moveJoy(e);
+  document.querySelectorAll('#mobile_controls [data-key]').forEach(function(button) {
+    var code = parseInt(button.getAttribute('data-key'), 10);
+    var activePointer = null;
+    function press(e) {
+      if (activePointer !== null) return;
+      e.preventDefault();
+      activePointer = e.pointerId;
+      if (button.setPointerCapture) button.setPointerCapture(e.pointerId);
+      button.classList.add('pressed');
+      sendGameKey(code, true);
+    }
+    function release(e) {
+      if (activePointer === null) return;
+      if (e && e.pointerId !== undefined && e.pointerId !== activePointer) return;
+      if (e) e.preventDefault();
+      activePointer = null;
+      button.classList.remove('pressed');
+      sendGameKey(code, false);
+    }
+    button.addEventListener('pointerdown', press);
+    button.addEventListener('pointerup', release);
+    button.addEventListener('pointercancel', release);
+    button.addEventListener('lostpointercapture', release);
+    button.addEventListener('contextmenu', function(e) { e.preventDefault(); });
   });
-  joy.addEventListener('pointermove', function(e) { if (e.pointerId===joyPointer) { e.preventDefault(); moveJoy(e); } });
-  function endJoy(e) {
-    if (e.pointerId!==joyPointer) return;
-    setJoyDirection(''); joyPointer=null; knob.style.left='50%'; knob.style.top='50%';
-  }
-  joy.addEventListener('pointerup', endJoy);
-  joy.addEventListener('pointercancel', endJoy);
-  setInterval(function() {
-    var active = !!(move_allow && document.getElementById('heart_cur'));
-    joy.style.display = active ? 'block' : 'none';
-  }, 120);
 
 });
