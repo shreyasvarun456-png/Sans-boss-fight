@@ -507,3 +507,13 @@ body {
  cursor: pointer; touch-action: manipulation;
 }
 #music_toggle[aria-pressed="false"] { color: #ff9b9b; border-color: #d95a5a; }
+
+
+/* New original canvas battle layout */
+#window_game { position:relative; width:640px; height:480px; background:#000; overflow:hidden; }
+#battle_canvas { display:block; width:100%; height:100%; image-rendering:pixelated; touch-action:none; }
+#window { cursor:default; }
+@media (max-width:700px) {
+  #window { width:640px; height:480px; transform:scale(min(.55, calc((100vw - 12px) / 640))); margin-bottom:calc(-480px + min(.55, (100vw - 12px) / 640) * 480px); }
+  #window_game { width:640px; height:480px; }
+}
