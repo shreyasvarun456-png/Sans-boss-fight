@@ -19,6 +19,7 @@ $(document).ready(function() {
 	var heart_cur_posx = 46;
 	var heart_cur_posy = 45;
 	var bone_pos = -40;
+	var attack_wave = 0;
 	var heart_hurt = false;
 	var musique = true;
 	var HP = 92;
@@ -281,6 +282,15 @@ $(document).ready(function() {
 	function bone_attack() {
 		
 		if(bone_pos <= -50){
+			if(attack_wave < 2) {
+				attack_wave++;
+				bone_pos = 170;
+				heart_hurt = false;
+				document.getElementById("bone").style.left = bone_pos + 'px';
+				setTimeout(bone_attack, 260);
+				return;
+			}
+			attack_wave = 0;
 			$('#text_box').empty();
 			$('#miss_container').empty();
 			menu_deep_pos = 0;
@@ -298,11 +308,11 @@ $(document).ready(function() {
 			heart_hurt = true;
 			audioHurt.play();
 			$(document.getElementById('heart_cur')).addClass('clignote');
-			(HP - 6 >= 0)?HP = HP - 6:HP = 1;
+			(HP - 10 >= 0)?HP = HP - 10:HP = 1;
 			setHP(HP);
 		}
-		setTimeout(bone_attack, 15);
-		bone_pos--;
+		setTimeout(bone_attack, 12);
+		bone_pos-=1.4;
 		document.getElementById("bone").style.left = bone_pos+'px';
 		return;
 	}
