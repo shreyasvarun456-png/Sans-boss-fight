@@ -12,7 +12,7 @@
     mode: "intro", menu: 0, sub: 0, soul: {x:320,y:330}, hp:92, maxHp:92,
     turn:0, acts:0, spared:false, flee:false, message:["* A quiet challenger blocks your path."],
     line:0, tick:0, invuln:0, projectiles:[], attackTime:0, attackLength:0,
-    pattern:0, fightPos:0, fightDir:1, fightLocked:false, shake:0,
+    pattern:0, fightPos:0, fightDir:1, fightLocked:false, shake:0, nextSpawn:0, audioCtx:null, musicStarted:false, musicStep:0, musicTimer:null,
     items:3, ending:"", music:false, audio:null, last:0
   };
   const menuNames=["FIGHT","ACT","ITEM","MERCY"];
@@ -69,31 +69,78 @@
     if(state.enemyHp===0){ state.ending="win"; say(["* Your timing was excellent.","* The challenger nods with respect.","* YOU WIN"],"result"); }
     else say(["* You make your move.","* The challenger prepares a response."],"attack");
   }
+  function startTheme(){
+    if(state.musicStarted) return;
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC) return;
+    try {
+      state.audioCtx=state.audioCtx||new AC();
+      const ac=state.audioCtx;
+      if(ac.state==="suspended") ac.resume();
+      state.musicStarted=true;
+      // Original synthesized battle loop; it starts only after the opening dialogue.
+      const melody=[392,392,523,587,523,440,392,330,349,392,440,523,440,392,330,294];
+      const bass=[98,98,130.8,146.8,130.8,110,98,82.4];
+      function note(freq,duration,when,volume,wave){
+        const o=ac.createOscillator(),g=ac.createGain();
+        o.type=wave||"square";o.frequency.setValueAtTime(freq,when);
+        g.gain.setValueAtTime(0.0001,when);g.gain.exponentialRampToValueAtTime(volume,when+0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001,when+duration);
+        o.connect(g);g.connect(ac.destination);o.start(when);o.stop(when+duration+0.03);
+      }
+      function beat(){
+        if(!state.musicStarted||!state.audioCtx)return;
+        const i=state.musicStep++%melody.length,now=ac.currentTime;
+        note(melody[i],0.13,now,0.045,"square");
+        if(i%2===0)note(bass[Math.floor(i/2)%bass.length],0.22,now,0.065,"triangle");
+      }
+      beat();state.musicTimer=setInterval(beat,155);
+    } catch(e) { state.musicStarted=false; }
+  }
   function startAttack(){
-    state.mode="attack"; state.attackTime=0; state.attackLength=420; state.projectiles=[];
-    state.pattern=state.turn%4; state.soul={x:320,y:340}; state.invuln=0;
+    state.mode="attack"; state.attackTime=0;
+    state.attackLength=Math.min(12500,8200+state.turn*550);
+    state.projectiles=[];state.nextSpawn=120;
+    state.pattern=state.turn%4;state.soul={x:320,y:340};state.invuln=0;
     state.enemyHp=state.enemyHp??100;
+    startTheme();
   }
   function spawn(){
-    const p=state.pattern, t=state.attackTime;
-    if(p===0 && t%42===0) state.projectiles.push({x:(t*7)%600+20,y:220,vx:0,vy:2.7,r:9,kind:"orb"});
-    if(p===1 && t%55===0) { const x=50+Math.random()*540; state.projectiles.push({x,y:180,vx:(320-x)*.006,vy:2.8,r:11,kind:"orb"}); }
-    if(p===2 && t%36===0) state.projectiles.push({x:20+(t*13)%600,y:200,vx:0,vy:3.6,r:7,kind:"spark"});
-    if(p===3 && t%70===0) { for(let i=0;i<5;i++) state.projectiles.push({x:80+i*120,y:185,vx:(Math.random()-.5)*1.2,vy:2.5,r:10,kind:"orb"}); }
+    const t=state.attackTime,p=state.pattern;
+    const interval=Math.max(115,390-state.turn*30);
+    if(t<state.nextSpawn)return;
+    state.nextSpawn=t+interval;
+    const base=2.8+Math.min(2.6,state.turn*0.22);
+    const add=(x,y,vx,vy,r,kind)=>state.projectiles.push({x,y,vx,vy,r,kind});
+    if(p===0){
+      const lane=(Math.floor(t/interval)%3);
+      for(let j=0;j<3;j++)if(j!==lane)add(205+j*82,248,-0.12,base+(j%2)*0.35,9,"bone");
+    } else if(p===1){
+      const x=state.soul.x;
+      for(let j=-2;j<=2;j++)add(clamp(x+j*18,190,450),248,j*0.62,base+0.25,8,"spark");
+    } else if(p===2){
+      const side=(Math.floor(t/interval)%2===0)?0:1;
+      for(let j=0;j<4;j++)add(side?440-j*12:200+j*12,250,side?-0.8:0.8,base+0.55,8,"bone");
+    } else {
+      for(let j=0;j<7;j++){const x=198+j*40;add(x,245,(320-x)*0.003,base+Math.abs(3-j)*0.12,7,"spark");}
+    }
+    if(state.turn>=3 && Math.floor(t/interval)%3===1){
+      add(195,250,1.35,base+0.8,8,"bone");add(445,250,-1.35,base+0.8,8,"bone");
+    }
   }
   function update(dt){
     state.tick+=dt; if(state.invuln>0) state.invuln-=dt;
     if(state.mode==="fight"&&!state.fightLocked){ state.fightPos+=state.fightDir*dt*.65; if(state.fightPos>620||state.fightPos<20) state.fightDir*=-1; }
     if(state.mode==="attack"){
       state.attackTime+=dt; spawn();
-      const speed=dt/16.67;
+      const speed=(dt/16.67)*(1+Math.min(1.35,state.turn*0.13));
       if(keys.ArrowLeft||keys.a) state.soul.x-=4.2*speed;
       if(keys.ArrowRight||keys.d) state.soul.x+=4.2*speed;
       if(keys.ArrowUp||keys.w) state.soul.y-=4.2*speed;
       if(keys.ArrowDown||keys.s) state.soul.y+=4.2*speed;
       state.soul.x=clamp(state.soul.x,185,455); state.soul.y=clamp(state.soul.y,255,420);
       state.projectiles.forEach(o=>{o.x+=o.vx*speed;o.y+=o.vy*speed;});
-      state.projectiles=state.projectiles.filter(o=>o.y<455);
+      state.projectiles=state.projectiles.filter(o=>o.y<455&&o.x>165&&o.x<475);
       if(state.invuln<=0) for(const o of state.projectiles){
         if(Math.hypot(o.x-state.soul.x,o.y-state.soul.y)<o.r+8){
           state.hp=Math.max(0,state.hp-7); state.invuln=850; state.shake=8;
@@ -129,6 +176,7 @@
       state.projectiles.forEach(o=>{ctx.fillStyle=o.kind==="spark"?"#f3d58a":"#e8eef5";ctx.fillRect(o.x-o.r/2,o.y-o.r/2,o.r,o.r*1.8);});
       if(state.invuln<=0||Math.floor(state.tick/90)%2===0)heart(state.soul.x,state.soul.y);
       text("DODGE!",320,225,17,"#fff","center");
+      text("WAVE "+(state.turn+1)+"  •  "+(Math.max(0,(state.attackLength-state.attackTime)/1000)).toFixed(1)+"s",320,463,12,"#aaa","center");
     } else if(state.mode==="fight"){
       box(55,255,530,130);
       ctx.fillStyle="#333";ctx.fillRect(75,310,490,12);
@@ -189,7 +237,7 @@
   });
   const musicButton=document.getElementById("music_toggle");
   if(musicButton) musicButton.style.display="none"; // No original soundtrack or replacement audio is bundled.
-  function resetGame(){state.mode="intro";state.menu=0;state.sub=0;state.hp=92;state.turn=0;state.acts=0;state.items=3;state.enemyHp=100;state.ending="";state.projectiles=[];say(["* A quiet challenger blocks your path.","* Find a way through without losing your cool."],"menu");}
+  function resetGame(){state.mode="intro";state.menu=0;state.sub=0;state.hp=92;state.turn=0;state.acts=0;state.items=3;state.enemyHp=100;state.ending="";state.projectiles=[];state.musicStarted=false;if(state.musicTimer){clearInterval(state.musicTimer);state.musicTimer=null;}say(["* A quiet challenger blocks your path.","* Find a way through without losing your cool."],"menu");}
   state.enemyHp=100;
   say(["* A quiet challenger blocks your path.","* This is a test of patience, timing, and kindness."],"menu");
   requestAnimationFrame(loop);
