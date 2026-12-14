@@ -39,20 +39,17 @@
 		<br><br>
 	
     <div id="mobile_controls" aria-label="Touch controls">
-      <div id="touch_joystick" aria-label="Move heart with joystick">
-        <div id="joystick_stick"></div>
+      <div class="touch_actions">
+        <button type="button" class="touch_key touch_ok" data-key="13">OK</button>
+        <button type="button" class="touch_key touch_cancel" data-key="88">X</button>
       </div>
-      <div id="touch_actions">
-        <div class="letter_pad">
-          <button class="touch_key key_z" data-key="90">Z</button>
-          <button class="touch_key key_enter" data-key="13">ENTER</button>
-          <button class="touch_key key_shift" data-key="16">SHIFT</button>
-          <button class="touch_key key_x" data-key="88">X</button>
+      <div class="touch_dpad" aria-label="Movement arrows">
+        <button type="button" class="touch_key arrow up" data-key="38" aria-label="Up">▲</button>
+        <div class="dpad_middle">
+          <button type="button" class="touch_key arrow" data-key="37" aria-label="Left">◀</button>
+          <button type="button" class="touch_key arrow" data-key="39" aria-label="Right">▶</button>
         </div>
-        <div class="main_actions">
-          <button id="touch_ok" class="touch_key primary">OK</button>
-          <button id="touch_back" class="touch_key">X</button>
-        </div>
+        <button type="button" class="touch_key arrow down" data-key="40" aria-label="Down">▼</button>
       </div>
     </div>
   </body>
