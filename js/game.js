@@ -1,691 +1,196 @@
-$(document).ready(function() {
-	
-	var inmenu = true;
-	var fight_screen = false;
-	var text = "* You feel like you' re going to have a bad time."
-	var speak_bubble;
-	var count = 0;
-	var selector_pos = 1;
-	var menu_deep_pos = 0;
-	var heart_pos = 1;
-	var dial_width = 565;
-	var move_allow = false;
-	var fight_jauge_pos = 0;
-	var fight_jauge_stop = false;
-	var infight = true;
-	var item_fin = false;
-	var fightOK = true;
-	var bubble_ON = false;
-	var heart_cur_posx = 46;
-	var heart_cur_posy = 45;
-	var bone_pos = -40;
-	var attack_wave = 0;
-	var heart_hurt = false;
-	var musique = true;
-	var HP = 92;
-	
-	var audioBip = document.createElement('audio');
-	audioBip.setAttribute('src', 'sounds/bipsound.ogg');
-	
-	var audioBipConf = document.createElement('audio');
-	audioBipConf.setAttribute('src', 'sounds/bip.ogg');
-	
-	var audioItem = document.createElement('audio');
-	audioItem.setAttribute('src', 'sounds/healing.ogg');
-	
-	var audioSlice = document.createElement('audio');
-	audioSlice.setAttribute('src', 'sounds/slice.ogg');
-	
-	var audioHurt = document.createElement('audio');
-	audioHurt.setAttribute('src', 'sounds/hurt.ogg');
-	
-	var audioDog = document.createElement('audio');
-	audioDog.setAttribute('src', 'sounds/dog.ogg');
-	
-	var audioSans = document.createElement('audio');
-	audioSans.setAttribute('src', 'sounds/sans_speak.ogg');
-	audioSans.setAttribute('loop', 'loop');
-	
-	var audioTypeWriter = document.createElement('audio');
-	audioTypeWriter.setAttribute('src', 'sounds/typewriter.ogg');
-	audioTypeWriter.setAttribute('loop', 'loop');
-	
-	var audioMusique = document.createElement('audio');
-	audioMusique.setAttribute('src', 'sounds/megalovania.ogg');
-	audioMusique.setAttribute('loop', 'loop');
-	audioMusique.setAttribute('preload', 'auto');
-	audioMusique.volume = 0.6;
-	var musicStarted = false;
-	function startMusic() {
-		if (!musique || musicStarted) return;
-		var attempt = audioMusique.play();
-		if (attempt && typeof attempt.then === 'function') {
-			attempt.then(function() { musicStarted = true; }).catch(function() { musicStarted = false; });
-		} else { musicStarted = true; }
-	}
-	function updateMusicButton() {
-		var button = document.getElementById('music_toggle');
-		if (!button) return;
-		button.textContent = musique ? '♫ MUSIC: ON' : '♫ MUSIC: OFF';
-		button.setAttribute('aria-pressed', musique ? 'true' : 'false');
-	}
-	$(document).one('pointerdown keydown touchstart', function() { startMusic(); });
-	
-	var KeyDown_UP = false;
-	var KeyDown_DOWN = false;
-	var KeyDown_LEFT = false;
-	var KeyDown_RIGHT = false;
-	var KeysDown = true;
-	
-	
-	$(document).on('keyup', function(e) {
-		
-		if(KeyDown_UP && e.keyCode == 38) { 
-			KeyDown_UP = false;
-			console.log("HAUT lachée");
-		}
-		if(KeyDown_DOWN && e.keyCode == 40) { 
-			KeyDown_DOWN = false;
-			console.log("BAS lachée");
-		}
-		if(KeyDown_LEFT && e.keyCode == 37) { 
-			KeyDown_LEFT = false;
-			console.log("GAUCHE lachée");
-		}
-		if(KeyDown_RIGHT && e.keyCode == 39) { 
-			KeyDown_RIGHT = false;
-			console.log("DROITE lachée");
-		}
-		
-		KeysDown = !KeyDown_UP && !KeyDown_DOWN && !KeyDown_LEFT && !KeyDown_RIGHT;
-	
-	});
-	
-	$(document).on('keydown', function(e) {
-		
-		if(!KeyDown_UP && e.keyCode == 38) {
-			console.log("HAUT pressée");
-			KeyDown_UP = true;
-		}
-		if(!KeyDown_DOWN && e.keyCode == 40) {
-			console.log("BAS pressée");
-			KeyDown_DOWN = true;
-		}
-		if(!KeyDown_LEFT && e.keyCode == 37) {
-			console.log("GAUCHE pressée");
-			KeyDown_LEFT = true;
-		}
-		if(!KeyDown_RIGHT && e.keyCode == 39) {
-			console.log("DROITE pressée");
-			KeyDown_RIGHT = true;
-		}
-		
-		if(KeysDown && move_allow) {
-			console.log("heartMove lancée!");
-			KeysDown = false;
-			heartMove();
-		}
-	
-	});
-	
-	
-	function heartMove() {
-				
-				var redo = false;
-				if(move_allow && !document.getElementById('heart_cur')) return;
-				
-				if(move_allow) {
-					heart_cur_posy = parseFloat(document.getElementById('heart_cur').style.top.replace('px', ''));
-					heart_cur_posx = parseFloat(document.getElementById('heart_cur').style.left.replace('px', ''));
-				}
-				
-				if(KeyDown_UP && heart_cur_posy > -11) {
-					if(KeyDown_DOWN || KeyDown_LEFT || KeyDown_RIGHT)
-						heart_cur_posy-=3.1;
-					else
-						heart_cur_posy-=4.4;
-					if(move_allow) {
-						document.getElementById('heart_cur').style.top = heart_cur_posy+'px';
-						document.getElementById('heart_cur').style.left = heart_cur_posx+'px';
-					}
-				}
-				if(KeyDown_DOWN && heart_cur_posy < 101) {
-					if(KeyDown_UP || KeyDown_LEFT || KeyDown_RIGHT)
-						heart_cur_posy+=3.1;
-					else
-						heart_cur_posy+=4.4;
-					if(move_allow) {
-						document.getElementById('heart_cur').style.top = heart_cur_posy+'px';
-						document.getElementById('heart_cur').style.left = heart_cur_posx+'px';
-					}
-				}
-				if(KeyDown_LEFT && heart_cur_posx > -12) {
-					if(KeyDown_DOWN || KeyDown_UP || KeyDown_RIGHT)
-						heart_cur_posx-=3.1;
-					else
-						heart_cur_posx-=4.4;
-					if(move_allow) {
-						document.getElementById('heart_cur').style.top = heart_cur_posy+'px';
-						document.getElementById('heart_cur').style.left = heart_cur_posx+'px';
-					}
-				}
-				if(KeyDown_RIGHT && heart_cur_posx < 105) {
-					if(KeyDown_DOWN || KeyDown_LEFT || KeyDown_UP)
-						heart_cur_posx+=3.1;
-					else
-						heart_cur_posx+=4.4;
-					if(move_allow) {
-						document.getElementById('heart_cur').style.top = heart_cur_posy+'px';
-						document.getElementById('heart_cur').style.left = heart_cur_posx+'px';
-					}
-				}
-				
-				redo = KeyDown_UP || KeyDown_DOWN || KeyDown_LEFT || KeyDown_RIGHT;
-				if(redo && move_allow) {
-					setTimeout(heartMove, 16);
-				}
-				
-	}
-	
-	function setHP(HP) {
-		$('#hp_numb').empty();
-		$('#hp_numb').append(HP);
-		document.getElementById("HP_left").style.width = 'calc(' + HP + ' * 110px / 92)';
-	}
-	
-	function reduce() {
-		if(dial_width == 133){
-			$('#text_box').append("<img id='heart_cur' src='img/fav_red.png' style='position: absolute; top: 45px; left: 46px'/>");
-			return;
-		}
-		setTimeout(reduce, 4);
-		dial_width = dial_width-3;
-		document.getElementById("dialogue_box").style.width = dial_width+'px';
-	}
-	
-	function extand() {
-		if(dial_width == 565){
-			text = "* You felt your sins crawling on your back."
-			return;
-		}
-		move_allow = false;
-		setTimeout(extand, 4);
-		audioSans.pause();
-		dial_width = dial_width+4;
-		document.getElementById("dialogue_box").style.width = dial_width+'px';
-	}
-	
-	function type() {
-		if(count==text.length) {	
-			audioTypeWriter.pause();
-			$('#text_box').append("</span>");
-			return;
-		}
-		setTimeout(type, 20);
-		if(count<text.length) {
-			$('#text_box').append(text.substring(count, count+1));
-			count++;
-		}
-	}
-	
-	function typeit(texte) {
-		text = texte;
-		$('#text_box').append("<span>");
-		document.getElementById('text_box').style.padding = "15px 15px 0 45px";
-		type();
-		audioTypeWriter.play();
-		return;
-	}
-	
-	function speak() {
-		if(count==speak_bubble.length) {	
-			audioSans.pause();
-			return;
-		}
-		setTimeout(speak, 14);
-		if(count<speak_bubble.length) {
-			$('#bubble').append(speak_bubble.substring(count, count+1));
-			count++;
-		}
-	}
-					
-	function sans_speaking() {
-		$('#miss_container').append("<div id='bubble'></div>");
-		bubble_ON = true;
-		count = 0;
-		speak();
-		audioSans.play();
-		return;
-	}
-	
-	function fight() {
-		$('#text_box').empty();
-		document.getElementById('dialogue_box').style.background = "url('img/fight.png')";
-		$('#text_box').append("<div id='fight_jauge'></div>");
-		fight_jauge_pos = 0;
-		fight_jauge_stop = false;
-		infight = true;
-		fight_jauge_move();
-		return;
-	}
-	
-	function fight_jauge_move() {
-		$(document).on('keydown', function(e) {
-			
-			if(infight && fightOK && (e.keyCode == 13 || e.keyCode == String.fromCharCode(e.which) == 'z' || String.fromCharCode(e.which) == 'Z')) {
-				fight_jauge_stop = true;
-				infight = false;
-				$(document.getElementById('sans')).addClass('hover');
-				$(document.getElementById('fight_jauge')).addClass('clignote');
-				$('#miss_container').append("<div id='slice'></div>");
-				audioSlice.play();
-			}
-			
-		});
-		if(fight_jauge_stop){
-			$('#miss_container').append("<div id='miss'></div>");
-			fight_jauge_stop = false;
-			infight = false;
-			return;
-		}
-		setTimeout(fight_jauge_move, 3);
-		fight_jauge_pos+=2;
-		document.getElementById("fight_jauge").style.left = fight_jauge_pos+'px';
-		if(fight_jauge_pos >=551){
-			fight_jauge_stop = true;
-		}
-	}
-	
-	function bone_attack() {
-		
-		if(bone_pos <= -50){
-			if(attack_wave < 2) {
-				attack_wave++;
-				bone_pos = 170;
-				heart_hurt = false;
-				document.getElementById("bone").style.left = bone_pos + 'px';
-				setTimeout(bone_attack, 260);
-				return;
-			}
-			attack_wave = 0;
-			$('#text_box').empty();
-			$('#miss_container').empty();
-			menu_deep_pos = 0;
-			heart_hurt = false;
-			extand();
-			count = 0;
-			setTimeout(function(){typeit(text)},550);
-			for(i=1; i<=4; i++) {
-				if(i==selector_pos) $(document.getElementById('selector'+i)).addClass('hover');
-				else $(document.getElementById('selector'+i)).removeClass('hover');
-			}
-			return;
-		}
-		if(bone_pos < heart_cur_posx+25 && bone_pos > heart_cur_posx-6 && heart_cur_posy > 10 && heart_cur_posy < 90 && !heart_hurt){
-			heart_hurt = true;
-			audioHurt.play();
-			$(document.getElementById('heart_cur')).addClass('clignote');
-			(HP - 10 >= 0)?HP = HP - 10:HP = 1;
-			setHP(HP);
-		}
-		setTimeout(bone_attack, 12);
-		bone_pos-=1.4;
-		document.getElementById("bone").style.left = bone_pos+'px';
-		return;
-	}
-	
-	typeit(text);
-	
-	
-	$(document).on('keydown', function(e) {
-		
-		if(infight){
-				fightOK = true;
-			}
-		
-		setHP(HP);
-		
-		if(String.fromCharCode(e.which) == 'm' || String.fromCharCode(e.which) == 'M') {
-			musique = !musique;
-			if(musique) startMusic();
-			else { audioMusique.pause(); musicStarted = false; }
-			updateMusicButton();
-		}
-		
-		if(inmenu) {
-			
-			if( bubble_ON && (e.keyCode == 13 || e.keyCode == String.fromCharCode(e.which) == 'z' || String.fromCharCode(e.which) == 'Z')) {
-				$('#miss_container').empty();
-				audioSans.pause();
-				move_allow = true;
-				bubble_ON = false;
-				$('#text_box').append("<div id='bone'></div>");
-				bone_pos = 170;
-				bone_attack();
-			}
-			
-			if(item_fin && (e.keyCode == 13 || e.keyCode == String.fromCharCode(e.which) == 'z' || String.fromCharCode(e.which) == 'Z' || e.shiftKey || String.fromCharCode(e.which) == 'x' || String.fromCharCode(e.which) == 'X')) {
-				$('#text_box').empty();
-				document.getElementById('dialogue_box').style.background = "";
-				$(document.getElementById('selector'+selector_pos)).removeClass('sel');
-				reduce();
-				menu_deep_pos = 2;
-				sans_speaking();
-				item_fin = false;
-				move_allow = false;
-			}
-			
-			if(menu_deep_pos==4 && (e.keyCode == 13 || e.keyCode == String.fromCharCode(e.which) == 'z' || String.fromCharCode(e.which) == 'Z')) {
-				
-					audioBipConf.play();
-					menu_deep_pos = 3;
-					$('#text_box').empty();
-					count = 0;
-					item_fin = false;
-					
-					if(heart_pos==1) {
-						typeit("* SANS 1 ATK 1 DEF"); 
-						speak_bubble = "go ahead and try to hit me if you're able...";
-						setTimeout(function(){
-							$('#text_box').append("<br>");
-							count = 0;
-							typeit("* The easiest enemy.");
-							setTimeout(function(){
-								$('#text_box').append("<br>");
-								count = 0;
-								typeit("* Can only deal 1 damage.");
-							},1200);
-						},1100);
-					}
-					if(heart_pos==2) {
-						typeit("* You tell Sans a really bad pun about skeletons.");
-						speak_bubble = "heheheheheheh... nice one.";
-						setTimeout(function(){
-							$('#text_box').append("<br>");
-							count = 0;
-							typeit("* He already knows it.");
-						},2500);
-					}
-					
-					setTimeout(function(){
-						item_fin = true;
-					},3400);
-					
-			}
-			
-			if(menu_deep_pos==1 && selector_pos==2 && (e.keyCode == 13 || String.fromCharCode(e.which) == 'z' || String.fromCharCode(e.which) == 'Z')){
-				menu_deep_pos=4;
-				audioBipConf.play();
-			}
-			
-			if(menu_deep_pos==1 && (e.keyCode == 13 || e.keyCode == String.fromCharCode(e.which) == 'z' || String.fromCharCode(e.which) == 'Z')) {
-				menu_deep_pos = 2;
-				audioBipConf.play();
-				
-				
-				if(selector_pos==1) {
-					menu_deep_pos = 3;
-					fight();
-					setTimeout(function(){
-						$('#text_box').empty();
-						$('#miss_container').empty();
-						document.getElementById('dialogue_box').style.background = "";
-						$(document.getElementById('selector'+selector_pos)).removeClass('sel');
-						$(document.getElementById('sans')).removeClass('hover');
-						fightOK = false;
-						move_allow = false;
-						reduce();
-						menu_deep_pos = 2;
-						speak_bubble = "you, uh, really like swinging that thing around, huh?";
-						sans_speaking();
-					},2800);
-					audioTypeWriter.pause();
-				}
-				
-				if(selector_pos==3) {
-					menu_deep_pos = 3;
-					$('#text_box').empty();
-					count = 0;
-					item_fin = false;
-					audioItem.play();
-					HP = 92;
-					setHP(HP);
-					
-					if(heart_pos==1) {
-						typeit("* You ate the Glamburger."); 
-						speak_bubble = "this thing has too many glitters on it for me, sorry.";
-					}
-					if(heart_pos==2) {
-						typeit("* You ate the Hot Dog.");
-						audioDog.play();
-						speak_bubble = "guess you prefer hot-dog in your mouth rather than on your head.";
-					}
-					if(heart_pos==3) {
-						typeit("* You ate the Nice Cream.");
-						speak_bubble = "it's the frozen treat that warms your heart!";
-					}
-					if(heart_pos==4) {
-						typeit("* You ate the Butterscotch Pie.");
-						speak_bubble = "was that... a cinnamon butterscotch pie? weird...";
-					}
-					
-					setTimeout(function(){
-						$('#text_box').append("<br>");
-						count = 0;
-						typeit("* Your HP was maxed out.");
-					},1800);
-					setTimeout(function(){
-						item_fin = true;
-					},3400);
-				}
-				
-			}						
-			
-			
-			
-			if(menu_deep_pos==0 && dial_width==565 && (e.keyCode == 13 || String.fromCharCode(e.which) == 'z' || String.fromCharCode(e.which) == 'Z')) {
-				audioBipConf.play();
-				audioTypeWriter.pause();
-				menu_deep_pos = 1;
-				heart_pos = 1;
-				count = text.length;
-				$(document.getElementById('selector'+selector_pos)).removeClass('hover');
-				$(document.getElementById('selector'+selector_pos)).addClass('sel');
-			}
-			
-			if(menu_deep_pos==1 && (e.shiftKey || String.fromCharCode(e.which) == 'x' || String.fromCharCode(e.which) == 'X')) {
-				audioBip.play();
-				menu_deep_pos = 0;
-				$(document.getElementById('selector'+selector_pos)).removeClass('sel');
-				count = 0;
-				$('#text_box').empty();
-				typeit(text);
-			}
-			
-			if(menu_deep_pos==4 && (e.shiftKey || String.fromCharCode(e.which) == 'x' || String.fromCharCode(e.which) == 'X')) {
-				audioBip.play();
-				menu_deep_pos = 1;
-				$('#text_box').empty();
-			}
-			
-			if(menu_deep_pos==0){
-				
-				if(e.keyCode == 39) {
-					if(selector_pos==4) selector_pos=1;
-					else selector_pos++;
-					audioBip.play();
-				}
-				if(e.keyCode == 37) {
-					if(selector_pos==1) selector_pos=4;
-					else selector_pos--;
-					audioBip.play();
-				}
-				for(i=1; i<=4; i++) {
-					if(i==selector_pos) $(document.getElementById('selector'+i)).addClass('hover');
-					else $(document.getElementById('selector'+i)).removeClass('hover');
-				}
-				
-			}
-			
-			if(menu_deep_pos==1 || menu_deep_pos==4){
-				
-				document.getElementById('text_box').style.padding = "15px 15px 0 15px";
-				
-				if(e.keyCode == 38) {
-					if(heart_pos==3) heart_pos=1;
-					if(heart_pos==4) heart_pos=2;
-					audioBip.play();
-				}
-				if(e.keyCode == 40) {
-					if(heart_pos==1) heart_pos=3;
-					if(heart_pos==2) heart_pos=4;
-					audioBip.play();
-				}
-				if(e.keyCode == 39) {
-					if(heart_pos==1) heart_pos=2;
-					if(heart_pos==3) heart_pos=4;
-					audioBip.play();
-				}
-				if(e.keyCode == 37) {
-					if(heart_pos==2) heart_pos=1;
-					if(heart_pos==4) heart_pos=3;
-					audioBip.play();
-				}
-				
-				$('#text_box').empty();
-				
-				if(menu_deep_pos==1) {
-					if(selector_pos==1){
-						$('#text_box').append("<div id='heart'/></div><p>* Sans</p><div id='fight_life'></div>");
-						heart_pos = 1;
-					}
-					if(selector_pos==2){
-						$('#text_box').append("<div id='heart'/></div><p>* Sans</p>");
-						heart_pos = 1;
-					}
-					if(selector_pos==3){
-						$('#text_box').append("<div id='heart'/></div><p>* Glamburger</p><p>* Hot Dog</p><p>* Nice Cream</p><p>* Bscotch Pie</p>");
-					}
-					if(selector_pos==4){
-						$('#text_box').append("<div id='heart'/></div><p>* Spare</p><br><p>* Flee</p>");
-						if(heart_pos==2) heart_pos = 1;
-						if(heart_pos==4) heart_pos = 3;
-					}
-				}
-				
-				if(menu_deep_pos==4) {
-					$('#text_box').append("<div id='heart'/></div><p>* Check</p><p>* Joke</p>");
-					if(heart_pos==3) heart_pos = 1;
-					if(heart_pos==4) heart_pos = 2;
-				}
-				
-				$(document.getElementById('heart')).addClass("heart"+heart_pos);
-			}
-			
-			if(menu_deep_pos==2 && dial_width==565) {
-				
-				audioTypeWriter.pause();
-				$('#text_box').empty();
-				reduce();
-				move_allow = false;
-				$(document.getElementById('selector'+selector_pos)).removeClass('sel');
-				if(selector_pos==4) {
-					if(heart_pos==1) speak_bubble = "what? do you really wanna get dunked on? heh...";
-					else speak_bubble = "you're not goin' anywhere kiddo...";
-				}
-				sans_speaking();
-				
-			}
-			
-			
-		}
-		
-		
-	});
-
-
-  // Touch controls: native keyboard events keep the original menu logic working.
-  // During a soul phase, arrows drive continuous movement instead.
-  var touchDirectionCodes = { 38: 'UP', 40: 'DOWN', 37: 'LEFT', 39: 'RIGHT' };
-
-  function sendActionKey(code, down) {
-    var keyName = code === 13 ? 'Enter' : code === 88 ? 'x' :
-      code === 37 ? 'ArrowLeft' : code === 38 ? 'ArrowUp' :
-      code === 39 ? 'ArrowRight' : code === 40 ? 'ArrowDown' : '';
-    var ev = new KeyboardEvent(down ? 'keydown' : 'keyup', {
-      key: keyName, code: keyName === 'Enter' ? 'Enter' : keyName,
-      keyCode: code, which: code, bubbles: true, cancelable: true
-    });
-    document.dispatchEvent(ev);
+/* Original fan-made skeleton boss battle. No original game dialogue, art, or music. */
+(function () {
+  "use strict";
+  const root = document.getElementById("window_game");
+  if (!root) return;
+  root.innerHTML = '<canvas id="battle_canvas" width="640" height="480" aria-label="Boss battle game"></canvas>';
+  const canvas = document.getElementById("battle_canvas");
+  const ctx = canvas.getContext("2d");
+  const W = 640, H = 480;
+  const keys = Object.create(null);
+  const state = {
+    mode: "intro", menu: 0, sub: 0, soul: {x:320,y:330}, hp:92, maxHp:92,
+    turn:0, acts:0, spared:false, flee:false, message:["* A quiet challenger blocks your path."],
+    line:0, tick:0, invuln:0, projectiles:[], attackTime:0, attackLength:0,
+    pattern:0, fightPos:0, fightDir:1, fightLocked:false, shake:0,
+    items:3, ending:"", music:false, audio:null, last:0
+  };
+  const menuNames=["FIGHT","ACT","ITEM","MERCY"];
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  function say(lines, next){ state.message=Array.isArray(lines)?lines:[lines]; state.line=0; state.mode="dialogue"; state.afterDialogue=next||"menu"; state.tick=0; }
+  function currentLine(){ return state.message[Math.min(state.line,state.message.length-1)] || ""; }
+  function advance(){
+    if(state.mode==="dialogue"){
+      if(state.line < state.message.length-1) state.line++;
+      else { const n=state.afterDialogue; state.mode=n; state.tick=0; if(n==="attack") startAttack(); }
+    } else if(state.mode==="menu"){
+      if(state.menu===0) { state.mode="fight"; state.fightPos=0; state.fightDir=1; state.fightLocked=false; }
+      if(state.menu===1) { state.mode="act"; state.sub=0; }
+      if(state.menu===2) { state.mode="item"; state.sub=0; }
+      if(state.menu===3) { state.mode="mercy"; state.sub=0; }
+    } else if(state.mode==="act") chooseAct();
+    else if(state.mode==="item") chooseItem();
+    else if(state.mode==="mercy") chooseMercy();
+    else if(state.mode==="fight") lockFight();
+    else if(state.mode==="result") { if(state.ending==="win"||state.ending==="flee") resetGame(); else { state.mode="menu"; } }
   }
-
-  var musicButton = document.getElementById('music_toggle');
-  if (musicButton) {
-    updateMusicButton();
-    musicButton.addEventListener('click', function() {
-      musique = !musique;
-      if (musique) startMusic();
-      else { audioMusique.pause(); musicStarted = false; }
-      updateMusicButton();
-    });
+  function back(){
+    if(state.mode==="act"||state.mode==="item"||state.mode==="mercy") state.mode="menu";
+    else if(state.mode==="dialogue" && state.line<state.message.length-1) state.line=state.message.length-1;
   }
-
-  document.querySelectorAll('#mobile_controls [data-key]').forEach(function(button) {
-    var code = parseInt(button.getAttribute('data-key'), 10);
-    var active = false;
-    var repeatTimer = null;
-
-    function press(e) {
-      if (active) return;
-      if (e) e.preventDefault();
-      active = true;
-      button.classList.add('pressed');
-
-      var direction = touchDirectionCodes[code];
-      if (direction && move_allow && document.getElementById('heart_cur')) {
-        if (direction === 'UP') KeyDown_UP = true;
-        if (direction === 'DOWN') KeyDown_DOWN = true;
-        if (direction === 'LEFT') KeyDown_LEFT = true;
-        if (direction === 'RIGHT') KeyDown_RIGHT = true;
-        KeysDown = false;
-        heartMove();
-      } else {
-        sendActionKey(code, true);
-        // Repeated presses let a held arrow travel across Fight / Act / Item / Mercy.
-        if (direction && !move_allow) {
-          repeatTimer = setInterval(function() { sendActionKey(code, true); }, 150);
+  function chooseAct(){
+    const choices=["Study stance","Offer a kind word","Tell a terrible joke"];
+    const choice=choices[state.sub];
+    state.acts++;
+    const lines=[
+      "* You watch the challenger carefully.",
+      "* You offer a kind word. The challenger seems less guarded.",
+      "* You tell a truly terrible joke. A tiny grin appears."
+    ];
+    say([lines[state.sub], "* The air grows a little calmer."], "attack");
+  }
+  function chooseItem(){
+    if(state.items<=0){ say("* Your bag is empty.", "menu"); return; }
+    state.items--; state.hp=Math.min(state.maxHp,state.hp+24);
+    say(["* You use a star-shaped snack.","* You feel steadier. HP restored."], "attack");
+  }
+  function chooseMercy(){
+    if(state.sub===0){
+      if(state.acts>=3){ state.spared=true; state.ending="win"; say(["* The challenger lowers their guard.","* You both decide this battle has said enough.","* YOU WIN"], "result"); }
+      else say(["* The challenger is not ready to stop.","* Try understanding them a little more first."], "attack");
+    } else { state.flee=true; state.ending="flee"; say(["* You step away from the challenge.","* Sometimes walking away is its own kind of courage."], "result"); }
+  }
+  function lockFight(){
+    if(state.fightLocked)return;
+    state.fightLocked=true;
+    const accuracy=1-Math.min(1,Math.abs(state.fightPos-320)/320);
+    const damage=Math.round(4+accuracy*20);
+    state.enemyHp=Math.max(0,(state.enemyHp??100)-damage);
+    if(state.enemyHp===0){ state.ending="win"; say(["* Your timing was excellent.","* The challenger nods with respect.","* YOU WIN"],"result"); }
+    else say(["* You make your move.","* The challenger prepares a response."],"attack");
+  }
+  function startAttack(){
+    state.mode="attack"; state.attackTime=0; state.attackLength=420; state.projectiles=[];
+    state.pattern=state.turn%4; state.soul={x:320,y:340}; state.invuln=0;
+    state.enemyHp=state.enemyHp??100;
+  }
+  function spawn(){
+    const p=state.pattern, t=state.attackTime;
+    if(p===0 && t%42===0) state.projectiles.push({x:(t*7)%600+20,y:220,vx:0,vy:2.7,r:9,kind:"orb"});
+    if(p===1 && t%55===0) { const x=50+Math.random()*540; state.projectiles.push({x,y:180,vx:(320-x)*.006,vy:2.8,r:11,kind:"orb"}); }
+    if(p===2 && t%36===0) state.projectiles.push({x:20+(t*13)%600,y:200,vx:0,vy:3.6,r:7,kind:"spark"});
+    if(p===3 && t%70===0) { for(let i=0;i<5;i++) state.projectiles.push({x:80+i*120,y:185,vx:(Math.random()-.5)*1.2,vy:2.5,r:10,kind:"orb"}); }
+  }
+  function update(dt){
+    state.tick+=dt; if(state.invuln>0) state.invuln-=dt;
+    if(state.mode==="fight"&&!state.fightLocked){ state.fightPos+=state.fightDir*dt*.65; if(state.fightPos>620||state.fightPos<20) state.fightDir*=-1; }
+    if(state.mode==="attack"){
+      state.attackTime+=dt; spawn();
+      const speed=dt/16.67;
+      if(keys.ArrowLeft||keys.a) state.soul.x-=4.2*speed;
+      if(keys.ArrowRight||keys.d) state.soul.x+=4.2*speed;
+      if(keys.ArrowUp||keys.w) state.soul.y-=4.2*speed;
+      if(keys.ArrowDown||keys.s) state.soul.y+=4.2*speed;
+      state.soul.x=clamp(state.soul.x,185,455); state.soul.y=clamp(state.soul.y,255,420);
+      state.projectiles.forEach(o=>{o.x+=o.vx*speed;o.y+=o.vy*speed;});
+      state.projectiles=state.projectiles.filter(o=>o.y<455);
+      if(state.invuln<=0) for(const o of state.projectiles){
+        if(Math.hypot(o.x-state.soul.x,o.y-state.soul.y)<o.r+8){
+          state.hp=Math.max(0,state.hp-7); state.invuln=850; state.shake=8;
+          if(state.hp===0){ state.ending="lose"; say(["* You need a breather.","* Take a moment, then try again."],"result"); }
+          break;
         }
       }
+      if(state.attackTime>=state.attackLength){ state.turn++; state.mode="dialogue"; state.message=["* The challenger pauses.","* Your turn. Choose carefully."]; state.line=0; state.afterDialogue="menu"; }
     }
-
-    function release(e) {
-      if (!active) return;
-      if (e) e.preventDefault();
-      active = false;
-      button.classList.remove('pressed');
-      if (repeatTimer !== null) {
-        clearInterval(repeatTimer);
-        repeatTimer = null;
-      }
-
-      var direction = touchDirectionCodes[code];
-      if (direction && move_allow) {
-        if (direction === 'UP') KeyDown_UP = false;
-        if (direction === 'DOWN') KeyDown_DOWN = false;
-        if (direction === 'LEFT') KeyDown_LEFT = false;
-        if (direction === 'RIGHT') KeyDown_RIGHT = false;
-        KeysDown = !KeyDown_UP && !KeyDown_DOWN && !KeyDown_LEFT && !KeyDown_RIGHT;
+    if(state.shake>0) state.shake=Math.max(0,state.shake-dt*.04);
+  }
+  function text(str,x,y,size=20,color="#fff",align="left"){
+    ctx.fillStyle=color;ctx.font=size+"px monospace";ctx.textAlign=align;ctx.fillText(str,x,y);
+  }
+  function box(x,y,w,h,fill="#050505",stroke="#fff",lw=4){
+    ctx.fillStyle=fill;ctx.fillRect(x,y,w,h);ctx.strokeStyle=stroke;ctx.lineWidth=lw;ctx.strokeRect(x,y,w,h);
+  }
+  function heart(x,y,color="#ff4055"){
+    ctx.save();ctx.translate(x,y);ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(0,7);ctx.bezierCurveTo(-22,-7,-13,-19,0,-8);ctx.bezierCurveTo(13,-19,22,-7,0,7);ctx.fill();ctx.restore();
+  }
+  function draw(){
+    ctx.clearRect(0,0,W,H); ctx.save();
+    if(state.shake>0)ctx.translate((Math.random()-.5)*state.shake,(Math.random()-.5)*state.shake);
+    ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);
+    // Original placeholder character artwork, drawn from simple shapes.
+    ctx.fillStyle="#d9e5ef";ctx.beginPath();ctx.arc(320,105,38,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#17202a";ctx.fillRect(282,92,76,25);
+    ctx.fillStyle="#9de7ff";ctx.fillRect(300,105,8,7);ctx.fillRect(332,105,8,7);
+    ctx.fillStyle="#d9e5ef";ctx.fillRect(290,140,60,54);
+    text("THE QUIET CHALLENGER",320,34,16,"#b9c9d8","center");
+    if(state.mode==="attack"){
+      box(180,245,280,190,"#050505","#fff",4);
+      state.projectiles.forEach(o=>{ctx.fillStyle=o.kind==="spark"?"#f3d58a":"#e8eef5";ctx.fillRect(o.x-o.r/2,o.y-o.r/2,o.r,o.r*1.8);});
+      if(state.invuln<=0||Math.floor(state.tick/90)%2===0)heart(state.soul.x,state.soul.y);
+      text("DODGE!",320,225,17,"#fff","center");
+    } else if(state.mode==="fight"){
+      box(55,255,530,130);
+      ctx.fillStyle="#333";ctx.fillRect(75,310,490,12);
+      ctx.fillStyle="#f4d35e";ctx.fillRect(75+state.fightPos-5,292,10,48);
+      ctx.fillStyle="#e84a5f";ctx.fillRect(315,285,10,62);
+      text("PRESS OK NEAR THE CENTER",320,275,16,"#fff","center");
+    } else if(state.mode==="dialogue"||state.mode==="intro"||state.mode==="result"){
+      box(40,255,560,145);
+      text(currentLine(),65,310,18);
+      text("OK  •  CONTINUE",575,380,13,"#aaa","right");
+    } else {
+      box(40,255,560,145);
+      if(state.mode==="menu"){
+        menuNames.forEach((n,i)=>text((i===state.menu?"♥ ":"  ")+n,85+i*137,330,17,i===state.menu?"#ffd45e":"#fff"));
+        text("ARROWS: SELECT     OK: CONFIRM     X: BACK",320,380,13,"#aaa","center");
       } else {
-        sendActionKey(code, false);
+        let choices=state.mode==="act"?["Study stance","Kind word","Terrible joke"]:state.mode==="item"?["Star snack ("+state.items+" left)"]:["Spare","Flee"];
+        choices.forEach((c,i)=>text((i===state.sub?"♥ ":"  ")+c,90,310+i*35,18,i===state.sub?"#ffd45e":"#fff"));
+        text("OK: CHOOSE     X: BACK",575,380,13,"#aaa","right");
       }
     }
-
-    button.addEventListener('pointerdown', press, { passive: false });
-    button.addEventListener('pointerup', release, { passive: false });
-    button.addEventListener('pointercancel', release, { passive: false });
-    button.addEventListener('lostpointercapture', release);
-    button.addEventListener('contextmenu', function(e) { e.preventDefault(); });
-    button.addEventListener('dragstart', function(e) { e.preventDefault(); });
+    // Status strip
+    ctx.fillStyle="#000";ctx.fillRect(35,415,570,55);
+    text("PLAYER",45,445,16);text("LV 19",145,445,16);
+    text("HP",235,445,16);ctx.fillStyle="#7a2525";ctx.fillRect(275,429,120,18);
+    ctx.fillStyle="#f3d34a";ctx.fillRect(275,429,120*state.hp/state.maxHp,18);
+    text(state.hp+" / "+state.maxHp,410,445,16);
+    ctx.restore();
+    requestAnimationFrame(loop);
+  }
+  let prev=0;
+  function loop(t){const dt=Math.min(40,t-prev||16.67);prev=t;update(dt);draw();}
+  function keyDown(e){
+    const k=e.key===" "?"Enter":e.key;
+    if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," ","Enter","Escape"].includes(k))e.preventDefault();
+    keys[k]=true;
+    if(e.repeat)return;
+    if(k==="ArrowLeft"||k==="ArrowRight"){
+      if(state.mode==="menu")state.menu=(state.menu+(k==="ArrowRight"?1:3))%4;
+      else if(["act","item","mercy"].includes(state.mode))state.sub=0;
+    }
+    if(k==="ArrowUp"||k==="ArrowDown"){
+      if(["act","item","mercy"].includes(state.mode)){const max=state.mode==="act"?2:state.mode==="mercy"?1:0;state.sub=clamp(state.sub+(k==="ArrowDown"?1:-1),0,max);}
+    }
+    if(k==="Enter"||k==="z"||k==="Z")advance();
+    if(k==="Escape"||k==="x"||k==="X")back();
+  }
+  function keyUp(e){keys[e.key]=false;}
+  document.addEventListener("keydown",keyDown,{passive:false});
+  document.addEventListener("keyup",keyUp);
+  document.querySelectorAll("#mobile_controls [data-key]").forEach(btn=>{
+    const code=Number(btn.dataset.key);
+    const map={13:"Enter",88:"x",37:"ArrowLeft",38:"ArrowUp",39:"ArrowRight",40:"ArrowDown"};
+    const k=map[code];
+    const down=e=>{e.preventDefault();btn.classList.add("pressed");if(code===13||code===88)keyDown({key:k,repeat:false,preventDefault(){}});else{keys[k]=true;if(state.mode==="menu"&&(code===37||code===39)){state.menu=(state.menu+(code===39?1:3))%4;} if(["act","item","mercy"].includes(state.mode)&&(code===38||code===40))state.sub=clamp(state.sub+(code===40?1:-1),0,state.mode==="act"?2:state.mode==="mercy"?1:0);}};
+    const up=e=>{e.preventDefault();btn.classList.remove("pressed");keys[k]=false;};
+    btn.addEventListener("pointerdown",down);btn.addEventListener("pointerup",up);btn.addEventListener("pointercancel",up);btn.addEventListener("lostpointercapture",up);
   });
-
-});
+  const musicButton=document.getElementById("music_toggle");
+  if(musicButton){musicButton.textContent="♫ SOUND: OFF";musicButton.setAttribute("aria-pressed","false");musicButton.addEventListener("click",()=>{state.music=!state.music;musicButton.textContent=state.music?"♫ SOUND: ON":"♫ SOUND: OFF";musicButton.setAttribute("aria-pressed",String(state.music));});}
+  function resetGame(){state.mode="intro";state.menu=0;state.sub=0;state.hp=92;state.turn=0;state.acts=0;state.items=3;state.enemyHp=100;state.ending="";state.projectiles=[];say(["* A quiet challenger blocks your path.","* Find a way through without losing your cool."],"menu");}
+  state.enemyHp=100;
+  say(["* A quiet challenger blocks your path.","* This is a test of patience, timing, and kindness."],"menu");
+  requestAnimationFrame(loop);
+})();
