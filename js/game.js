@@ -188,7 +188,7 @@
     btn.addEventListener("pointerdown",down);btn.addEventListener("pointerup",up);btn.addEventListener("pointercancel",up);btn.addEventListener("lostpointercapture",up);
   });
   const musicButton=document.getElementById("music_toggle");
-  if(musicButton){musicButton.textContent="♫ SOUND: OFF";musicButton.setAttribute("aria-pressed","false");musicButton.addEventListener("click",()=>{state.music=!state.music;musicButton.textContent=state.music?"♫ SOUND: ON":"♫ SOUND: OFF";musicButton.setAttribute("aria-pressed",String(state.music));});}
+  if(musicButton) musicButton.style.display="none"; // No original soundtrack or replacement audio is bundled.
   function resetGame(){state.mode="intro";state.menu=0;state.sub=0;state.hp=92;state.turn=0;state.acts=0;state.items=3;state.enemyHp=100;state.ending="";state.projectiles=[];say(["* A quiet challenger blocks your path.","* Find a way through without losing your cool."],"menu");}
   state.enemyHp=100;
   say(["* A quiet challenger blocks your path.","* This is a test of patience, timing, and kindness."],"menu");
